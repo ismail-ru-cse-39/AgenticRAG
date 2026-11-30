@@ -1,0 +1,137 @@
+OVERVIEW
+Agentic Retrieval-Augmented Generation
+Survey report for Programming and Tools for AI
+
+This file is a reading guide. The submission paper is the IEEE LaTeX project in the overleaf folder. The original Word draft, AgenticRAG.docx, was not edited.
+
+
+WHAT THE PAPER IS ABOUT
+
+Large language models can write fluent answers and still miss a fact that is private, specialised, or newer than their training. Retrieval-augmented generation (RAG) fetches passages from an external collection and asks the model to answer from those passages. The usual pipeline retrieves once from the wording of the question and then generates.
+
+That pipeline is enough when the question already names the passage it needs. It is weak in three common cases.
+
+1. Multi-step questions. The next search cannot be written until an earlier passage has been read. Example: which organisation founded the company that acquired a given product, and in which year did that acquisition happen?
+
+2. Complex questions. The question may be ambiguous, comparative, time-bound, or aimed at a long document. Difficulty is not the same thing as hop count.
+
+3. Global questions. The user asks what a whole corpus is about. No single chunk contains that answer.
+
+Later systems add planning, extra retrieval, self-critique, summary trees, or entity graphs. Those additions can improve completeness and grounding. They also add model calls, tokens, latency, and index-building cost. The survey asks when the extra machinery is worth it.
+
+
+WORKING DEFINITION
+
+Agentic RAG, in this paper, means a workflow in which a model-driven controller decides during the task: how to split the question, what to retrieve next, which tool to use, whether the evidence is enough, and when to stop.
+
+A loop that always retrieves a fixed number of times is iterative, not agentic. A classifier that picks a pipeline before any retrieval is adaptive, not a general agent. More modules do not by themselves make a system agentic.
+
+
+THE SIX THEMES
+
+The assignment requires five sections. The six themes are kept inside those sections.
+
+Theme 1. Multi-step queries.
+Theme 2. Complex queries.
+Theme 3. Efficiency.
+Theme 4. Optimisation.
+Theme 5. Architectural evolution.
+Theme 6. Cost against quality.
+
+Research questions RQ1 to RQ6 match these themes one to one.
+
+
+HOW THE PAPER IS ORGANISED
+
+IEEE items around the five required sections: title, abstract, keywords, conclusion, references.
+
+1. Introduction
+   Explains RAG in general, states the problem, lists the six themes, and gives RQ1-RQ6. Says the scope is fifteen verified works, not a claim that every RAG paper was screened, and not a new experiment.
+
+2. Related work
+   One subsection per theme.
+   Theme 1: IRCoT, EfficientRAG, question decomposition (Ammann, Golde, and Akbik), MultiHop-RAG.
+   Theme 2: Adaptive-RAG, RAPTOR, GraphRAG.
+   Theme 3: Lewis et al. as the baseline, Adaptive-RAG, EfficientRAG, LightRAG, Sakar and Emekci.
+   Theme 4: CRAG, Self-RAG, rewriting, reranking, compression, and a table of optimisation families.
+   Theme 5: how the architectures relate, without treating them as a ladder in which each paper replaces the last.
+   Theme 6: ARES, RAGAS, and the fact that task scores are common while a full cost profile is not.
+
+3. Background
+   Conventional offline/online RAG pipeline.
+   Difference between multi-hop, complex, and global questions.
+   Definition of agentic RAG.
+   Table separating iterative, adaptive, corrective, self-reflective, modular, and multi-agent designs.
+   What answer quality and cost mean in this survey.
+
+4. Implementation and classification
+   This is the survey method, not a software product.
+   How the fifteen papers were checked and what fields were extracted.
+   Eight classification axes: query type, retrieval timing, planning, knowledge representation, control, verification, stopping, and which costs are measured.
+   Table of architecture families.
+   Table that places all fifteen works.
+   A query-conditioned procedure: profile the question, choose conventional, iterative, hierarchical, or graph retrieval, keep an evidence ledger, and stop when the evidence is covered or the budget runs out.
+   That procedure is a classification rule. The paper does not claim it was built or tested.
+
+5. Discussion
+   How the six themes form one argument.
+   Six propositions on the cost-quality trade-off.
+   Seven research gaps.
+   Four hypotheses, H1 to H4, marked as untested.
+   Limits of this survey: seed list, preprints, no re-run of the original experiments.
+
+Conclusion
+   Use a simple pipeline for a local fact. Use a dependency-aware loop when a later query depends on an earlier passage. Use a tree or a graph when the answer is an abstraction or a relation, and report the index cost. Stop when the evidence is sufficient, or say what is missing.
+
+
+THE FIFTEEN WORKS, AFTER BIBLIOGRAPHIC CHECKS
+
+The Word draft left three items as search links and had a broken numbering (two items labeled 10, and items 8 and 9 swapped). The LaTeX reference list uses the resolved records.
+
+1. Lewis et al., 2020, NeurIPS. Foundational retrieve-then-generate RAG.
+2. Trivedi et al., 2023, ACL. IRCoT.
+3. Jeong et al., 2024, NAACL. Adaptive-RAG.
+4. Asai et al., 2024, ICLR. Self-RAG.
+5. Sarthi et al., 2024, ICLR. RAPTOR.
+6. Edge et al., 2024, arXiv:2404.16130. GraphRAG preprint.
+7. Yan et al., 2024, arXiv:2401.15884. CRAG preprint.
+8. Gao et al., 2024, arXiv:2407.21059. Modular RAG preprint.
+9. Zhuang et al., 2024, EMNLP, pages 3392-3411. EfficientRAG.
+10. Guo et al., Findings of EMNLP 2025 (preprint 2024). LightRAG.
+11. Tang and Yang, 2024, arXiv:2401.15391. MultiHop-RAG. Author order in the draft was reversed; the paper's authors are Yixuan Tang and Yi Yang.
+12. Ammann, Golde, and Akbik, ACL Student Research Workshop 2025. Question decomposition.
+13. Sakar and Emekci, Natural Language Processing, Cambridge, 31(1), 1-25, 2025. DOI 10.1017/nlp.2024.53.
+14. Saad-Falcon et al., 2024, NAACL. ARES.
+15. Es et al., 2024, EACL system demonstrations. RAGAS.
+
+Results quoted in the paper are taken from those sources and are not re-measured. In particular, Ammann et al. report, on their own setup, a rise in MultiHop-RAG MRR@10 from 0.464 to 0.635 and in Hits@10 from 0.781 to 0.872 when decomposition is combined with reranking, and a HotpotQA answer F1 rise from 31.3 to 35.0. They also report that the decomposer usually emits five sub-questions because the prompt allows five. EfficientRAG is discussed on HotpotQA, 2WikiMultiHopQA, and MuSiQue. Cross-paper cost ranking is deliberately avoided.
+
+
+HYPOTHESES (NOT RESULTS)
+
+H1. Choosing the strategy from the query type improves the quality-cost balance versus one fixed architecture.
+H2. A dependency graph and an evidence ledger improve evidence coverage on multi-hop tasks versus an unstructured loop.
+H3. Stopping when the evidence is sufficient cuts extra retrieval and tokens without a material drop in correctness, if the stop test is accurate.
+H4. Counting index-building and refresh cost can change which graph or hierarchical system looks efficient.
+
+
+HOW TO COMPILE ON OVERLEAF
+
+Folder: overleaf/
+File to compile: main.tex
+The reference list is written at the end of main.tex in Cite Them Right Harvard, 13th edition, the style used at SETU. In the text, a source is cited by author and year, for example Lewis et al. (2020) or (Tang and Yang, 2024). The list is alphabetical and is not numbered. references.bib is an older BibTeX copy and is not used for the Harvard list.
+
+1. In Overleaf, choose New Project, then Upload Project, and upload main.tex.
+2. Set main.tex as the main document.
+3. Set the compiler to pdfLaTeX.
+4. The IEEEtran class is already on Overleaf. No extra style file is required.
+5. The References heading is an alphabetical Harvard list. There are no citation numbers.
+
+The class is the IEEE conference template. The report is longer than a short conference paper because it carries all six themes. It still uses the IEEE two-column layout.
+
+
+WHAT WAS NOT DONE
+
+AgenticRAG.docx was not modified.
+No new retrieval system was implemented or benchmarked.
+The query-conditioned procedure in Section IV is a classification rule for the survey, written so a new paper can be placed on the same axes.
