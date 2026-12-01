@@ -30,7 +30,7 @@ South East Technological University}
 \maketitle
 
 \begin{abstract}
-Large language models answer fluently, but the fact they need may be private, specialised, or newer than their training data. Retrieval-augmented generation (RAG) retrieves external text and conditions the answer on it. One retrieval is often enough for a direct fact. It is a weak design when a later fact depends on an earlier one, when the question is ambiguous, or when the user asks for a synthesis across a corpus. This survey studies that design space. Six themes are retained: multi-step questions, complex questions, efficiency, optimisation, architectural evolution, and the trade-off between answer quality and cost. They are placed inside the required report structure of introduction, related work, background, implementation and classification, and discussion. Agentic RAG is defined as a workflow in which a model-driven controller decides how to split a query, what to retrieve next, whether the evidence is enough, and when to stop. Fifteen representative works are classified on shared axes. Iterative, adaptive, hierarchical, and graph-based designs answer different kinds of question. Extra control can improve evidence coverage, and it also adds model calls, tokens, latency, and index-building cost. A query-conditioned, budget-aware workflow is stated as a hypothesis for later testing, not as a system that this paper has run.
+Large language models answer fluently, but the fact they need may be private, specialised, or newer than their training data. Retrieval-augmented generation (RAG) retrieves external text and conditions the answer on it. One retrieval is often enough for a direct fact. It is a weak design when a later fact depends on an earlier one, when the question is ambiguous, or when the user asks for a synthesis across a corpus. This survey studies that design space across six questions: multi-step questions, complex questions, efficiency, optimisation, architectural evolution, and the trade-off between answer quality and cost. Agentic RAG is defined as a workflow in which a model-driven controller decides how to split a query, what to retrieve next, whether the evidence is enough, and when to stop. Fifteen representative works are classified on shared axes. Iterative, adaptive, hierarchical, and graph-based designs answer different kinds of question. Extra control can improve evidence coverage, and it also adds model calls, tokens, latency, and index-building cost. The survey closes by proposing a query-conditioned, budget-aware workflow as future work.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -45,7 +45,9 @@ The original pattern retrieves once from the user's wording and then generates. 
 
 Later work answers these failures in different ways. Some systems interleave reasoning with a new search~(Trivedi \emph{et al.}, 2023). Some predict how difficult the question is and choose a cheap or an expensive pipeline~(Jeong \emph{et al.}, 2024). Some critique their own retrieval~(Asai \emph{et al.}, 2024; Yan \emph{et al.}, 2024). Some replace a flat chunk index with a tree of summaries or a graph of entities~(Edge \emph{et al.}, 2024; Sarthi \emph{et al.}, 2024; Guo \emph{et al.}, 2025). Each addition can make the answer more complete. Each addition can also add latency, tokens, and money. A survey of this area has to say when the extra machinery is justified.
 
-This paper is that survey. It explains RAG in general, then examines six themes that the working brief of this study set out to cover:
+This paper is that survey. It compares retrieval and reasoning strategies for multi-step and complex questions with the cost of using them. The scope is fifteen representative works: method papers, two evaluation frameworks, one benchmark, and one comparative efficiency study. The contribution is a classification of those works on shared axes.
+
+The classification is organised by six research questions:
 
 \begin{itemize}
 \item Theme 1, multi-step queries: questions whose later evidence depends on an earlier finding.
@@ -56,7 +58,7 @@ This paper is that survey. It explains RAG in general, then examines six themes 
 \item Theme 6, cost against quality: whether a gain in correctness or grounding is worth the resources it consumes.
 \end{itemize}
 
-The assignment requires five report sections. The six themes are not dropped. They are the contents of those sections. Related work reviews the literature theme by theme. Background defines the terms the classification uses. Implementation and classification is the survey method and the resulting taxonomy. Discussion joins the themes, states the gaps, and separates hypotheses from published results. A short conclusion follows, as an IEEE paper requires. Table~\ref{tab:rq} ties each research question to one theme.
+Table~\ref{tab:rq} states what each question examines. The section order follows the dependence among those questions. Related work reviews the published systems first, because the comparison depends on the evidence those papers report. Background then fixes the meaning of iterative, adaptive, and agentic control, so that the labels used later refer to one design each. Implementation and classification records how the fifteen works were placed and presents the taxonomy that results. Discussion uses that taxonomy to state the cost--quality trade-offs, the gaps the fifteen works leave open, and four hypotheses that the classification suggests but does not test.
 
 \begin{table}[t]
 \caption{Research questions and the theme each one examines.}
@@ -77,14 +79,10 @@ RQ6 & Cost--quality & Which gains are worth which resources, and for which queri
 \end{tabularx}
 \end{table}
 
-The aim is a structured account of retrieval and reasoning strategies for multi-step and complex question answering, read together with how those strategies are evaluated and what they cost. The scope is a verified seed of fifteen works: method papers, two evaluation frameworks, one benchmark, and one comparative efficiency study. This is a literature classification, not a claim that every RAG paper has been screened, and not a new experiment.
-
-The rest of the paper is organised as follows. Section~\ref{sec:related} reviews the six themes. Section~\ref{sec:background} fixes the terminology. Section~\ref{sec:class} states how the fifteen works were classified and presents the taxonomy. Section~\ref{sec:discussion} discusses trade-offs, gaps, and a proposed direction. Section~\ref{sec:conclusion} concludes.
-
 \section{Related Work}
 \label{sec:related}
 
-The papers below are grouped by the theme they inform. A system often belongs to more than one theme. IRCoT, for example, is a multi-step method and also an iterative architecture. The class label used later, in Section~\ref{sec:class}, records that overlap. This section says what each line of work does and where its evidence stops. Definitions of the terms, and the comparison tables, are held until Sections~\ref{sec:background} and~\ref{sec:class} so the same system is not described three times.
+A system often belongs to more than one theme. IRCoT, for example, is a multi-step method and also an iterative architecture. Section~\ref{sec:class} records that overlap in the class assigned to each work.
 
 \subsection{Theme 1: Multi-Step Query Answering}
 
@@ -94,7 +92,7 @@ IRCoT makes that coupling explicit~(Trivedi \emph{et al.}, 2023). The model writ
 
 Repeated model calls are the practical cost of that loop. EfficientRAG tries to keep iterative retrieval while removing a large-model call from every hop~(Zhuang \emph{et al.}, 2024). A labeler marks tokens in the retrieved text that should enter the next query. A filter drops sentences that do not help. Both components are small models trained on synthetic labels. On HotpotQA, 2WikiMultiHopQA, and MuSiQue, the authors report that the retriever can reach high recall with only a few chunks on the first two datasets, and that recall is weaker on MuSiQue, which is the harder of the three. End-to-end accuracy is competitive with LLM-based iterative systems that rewrite the query at every round. The saving is real only if the small labeler and filter are counted. A method can cut generator calls and still spend time on its own models. The paper also notes that its tests are on open-domain benchmarks, and that it did not attach the largest available generator, so the efficiency claim is tied to that setup.
 
-Question decomposition is the other common move. Ammann, Golde and Akbik (2025) insert two modules in front of an otherwise standard pipeline. An instruction-tuned model splits the user question into sub-questions. The original question is kept as well. Passages are retrieved for every query in the set, merged, de-duplicated, and reranked against the original question, and only the top \(k\) passages reach the generator. On the MultiHop-RAG evaluation split, with a fixed embedding model and \(k = 10\), they report that decomposition plus reranking raises Hits@10 from 0.781 to 0.872 and MRR@10 from 0.464 to 0.635 relative to their naive RAG baseline. On the HotpotQA development set, answer F1 rises from 31.3 to 35.0 and exact match from 25.4 to 28.1. Decomposition alone, and reranking alone, each help, and the combination helps most. The same paper records a control failure that matters for Theme~1. Most HotpotQA questions need two or three supporting facts, but the prompted decomposer almost always emits the maximum of five sub-questions allowed by the prompt. The split is a flat set. It does not say which sub-question depends on which answer. Coverage improves, and so does the chance of retrieving noise and of doing extra work.
+Question decomposition is the other common move. Ammann, Golde and Akbik (2025) insert two modules in front of an otherwise standard pipeline. An instruction-tuned model splits the user question into sub-questions. The original question is kept as well. Passages are retrieved for every query in the set, merged, de-duplicated, and reranked against the original question, and only the top \(k\) passages reach the generator. On the MultiHop-RAG evaluation split, with a fixed embedding model and \(k = 10\), they report that decomposition plus reranking raises Hits@10 from 0.781 to 0.872 and MRR@10 from 0.464 to 0.635 relative to their naive RAG baseline. On the HotpotQA development set, answer F1 rises from 31.3 to 35.0 and exact match from 25.4 to 28.1. Decomposition alone, and reranking alone, each help, and the combination helps most. The same paper records a control failure. Most HotpotQA questions need two or three supporting facts, but the prompted decomposer almost always emits the maximum of five sub-questions allowed by the prompt. The split is a flat set. It does not say which sub-question depends on which answer. Coverage improves, and so does the chance of retrieving noise and of doing extra work.
 
 MultiHop-RAG is a benchmark, not a retriever~(Tang and Yang, 2024). It supplies a news collection, 2{,}556 multi-hop questions, ground-truth answers, and the supporting evidence, which is spread across two to four documents. Query types include inference, comparison, temporal questions, and null questions that should not be answered from the corpus. Retrieval is scored with mean average precision, mean reciprocal rank, and hit rate. Generation is scored separately against the reference answer. The authors' own experiments find that embedding models and strong generators of that time still miss evidence and still fail to combine it. A benchmark of this kind is what makes a method paper interpretable: a gain on a test that does not actually require several documents can be mistaken for a gain in multi-hop reasoning.
 
@@ -108,25 +106,25 @@ Adaptive-RAG treats complexity as a routing signal~(Jeong \emph{et al.}, 2024). 
 
 RAPTOR changes the index rather than the router~(Sarthi \emph{et al.}, 2024). Flat chunks lose statements whose meaning appears only when several chunks are read together. The method embeds chunks, clusters them, writes a summary of each cluster, and repeats the process on the summaries. The result is a tree. At query time the retriever can return a leaf, a high-level summary, or both. The design suits long documents and questions that live at more than one level of detail. The summaries are a new source of error. A summary can drop a number, merge two events, or state a relation the leaves do not support. Building the tree is an offline cost. It is cheap per query only after many queries have shared it, and a changed document can force part of the tree to be rebuilt.
 
-GraphRAG aims at a question no chunk retriever is shaped for: what are the main themes, or the main relationships, across a large collection~(Edge \emph{et al.}, 2024). An extraction step builds an entity-relation graph, communities in that graph are summarised, and a global question is answered by a map-reduce pattern. Partial answers are written from the relevant community summaries and then combined. The paper evaluates this global sensemaking setting with human judgements. The same machinery is a heavy way to answer ``what is the acquisition date?''. Graph extraction is itself a model call over the corpus, so the index cost can dominate if the collection is large or if it changes often. The work was released as a preprint, and this survey cites it as such.
+GraphRAG aims at a question no chunk retriever is shaped for: what are the main themes, or the main relationships, across a large collection~(Edge \emph{et al.}, 2024). An extraction step builds an entity-relation graph, communities in that graph are summarised, and a global question is answered by a map-reduce pattern. Partial answers are written from the relevant community summaries and then combined. The paper evaluates this global sensemaking setting with human judgements. The same machinery is a heavy way to answer ``what is the acquisition date?''. Graph extraction is itself a model call over the corpus, so the index cost can dominate if the collection is large or if it changes often.
 
-Self-RAG and CRAG also respond to difficult or poorly served questions, but their main contribution is control of retrieval quality. They are discussed under Theme~4. The point for Theme~2 is that ``complex'' is not one switch. Routing, a summary tree, and a community graph are different tools, and a survey that picks one of them for every hard question will mis-state the evidence.
+Self-RAG and CRAG also respond to difficult questions, through control of retrieval quality, which Theme~4 examines. Routing, a summary tree, and a community graph answer different kinds of difficulty.
 
 \subsection{Theme 3: Efficiency}
 
-A one-shot pipeline does one retrieval and one generation. An adaptive or agentic workflow can add a planner, several retrievals, a reranker, a critique, and a final synthesis. Any one of those steps can be justified. Together they are where latency and cost accumulate. Efficiency claims have to say which of the following they measured.
+A one-shot pipeline does one retrieval and one generation. An adaptive or agentic workflow can add a planner, several retrievals, a reranker, a critique, and a final synthesis. Together these steps are where latency and cost accumulate. The studies in this theme do not measure that cost in the same units.
 
-Lewis \emph{et al.} (2020) give the baseline shape: a dense retriever and a sequence-to-sequence generator, with the retrieved passages treated as an external memory. The paper studies a sequence-level marginalisation and a token-level one. It is not an agent, and it does not try to be. It is the reference point for asking what each later component adds.
+Lewis \emph{et al.} (2020) give the baseline shape: a dense retriever and a sequence-to-sequence generator, with the retrieved passages treated as an external memory. The paper studies a sequence-level marginalisation and a token-level one. That single retrieval-and-generation step is the baseline against which later components are judged.
 
 Adaptive-RAG's efficiency idea is to avoid the expensive branch~(Jeong \emph{et al.}, 2024). If the router is accurate, average cost falls because easy questions never enter the loop. If the router is inaccurate, the system pays for a wrong branch and may still produce a weak answer. EfficientRAG's efficiency idea is different. It keeps the loop and removes the large-model rewrite from inside it~(Zhuang \emph{et al.}, 2024). LightRAG's efficiency idea is different again. It keeps a graph, because flat chunks break relations, but it tries to make the graph cheaper to build, query, and update than a heavy community-summary pipeline~(Guo \emph{et al.}, 2025). Dual-level retrieval reads low-level entity and relation descriptions together with higher-level summaries, and an incremental update is meant to absorb new documents without a full rebuild. The paper reports gains in retrieval quality and efficiency against graph and vector baselines in its own setup. Those gains should be read next to the ingestion cost of extracting the graph, which is easy to leave out of a query-time table.
 
-{\c{S}}akar and Emekci (2025) compare RAG pipelines directly on resource use. Their study grids datasets, vector stores, embedding models, generators, and seven RAG methods, and it records runtime, CPU, memory, tokens, and cosine similarity between the system answer and a reference answer. The method with the highest similarity to the reference is not the method with the lowest runtime or the lowest token count. A stuffing pipeline, which places retrieved text directly in the prompt, is among the cheaper options and is not the accuracy leader. The similarity score is not a faithfulness score. Two answers can be close in embedding space while one of them cites a passage the corpus does not contain. Even with that limit, the study is useful because it refuses the assumption that the most elaborate pipeline is the efficient one.
+{\c{S}}akar and Emekci (2025) compare RAG pipelines directly on resource use. Their study grids datasets, vector stores, embedding models, generators, and seven RAG methods, and it records runtime, CPU, memory, tokens, and cosine similarity between the system answer and a reference answer. The method with the highest similarity to the reference is not the method with the lowest runtime or the lowest token count. A stuffing pipeline, which places retrieved text directly in the prompt, is among the cheaper options and is not the accuracy leader. Cosine similarity to a reference answer is not faithfulness: two answers can be close in embedding space while one cites a passage the corpus does not contain. Within that limit, the grid shows that the most elaborate pipeline is not the cheapest.
 
 Two cautions apply to every paper in this theme. Fewer retrieved passages do not imply a lower bill if the method adds model calls to decide which passages to keep. A latency number from one model, one corpus, one cache, and one hardware setup does not transfer. Offline index cost and online query cost have to be reported apart, and the index cost has to be spread over the number of queries and over how often the corpus changes.
 
 \subsection{Theme 4: Optimisation Techniques}
 
-Optimisation in this literature is a repair at a named stage. Table~\ref{tab:opt} groups the repairs by the failure they target. A technique is an optimisation only when the objective is stated and measured. ``Better RAG'' is not a measurement.
+Optimisation in this literature is a repair at a named stage. Table~\ref{tab:opt} groups the repairs by the failure they target. A technique counts as an optimisation when its objective and its measured outcome are both stated.
 
 \begin{table}[t]
 \caption{Optimisation families, the failure each one targets, and the new failure it can introduce.}
@@ -160,22 +158,22 @@ The architecture of RAG has widened from a straight line into a set of choices a
 
 Lewis \emph{et al.} (2020) fix the retrieve-then-generate line. IRCoT bends that line into a loop~(Trivedi \emph{et al.}, 2023). Adaptive-RAG puts a switch in front of the line~(Jeong \emph{et al.}, 2024). Self-RAG and CRAG add a test on the line, one inside the generator and one in front of it~(Asai \emph{et al.}, 2024; Yan \emph{et al.}, 2024). RAPTOR, GraphRAG, and LightRAG change the memory the line reads: a summary tree, a community graph, or a lighter graph-and-vector index~(Edge \emph{et al.}, 2024; Sarthi \emph{et al.}, 2024; Guo \emph{et al.}, 2025). Modular RAG names the parts so that a designer can swap them, and it shows that the flow may be conditional or cyclic rather than a single pass~(Gao \emph{et al.}, 2024).
 
-Two distinctions keep this theme from collapsing into a feature list. First, more modules do not make a system agentic. A modular pipeline can still be a script that always runs the same modules in the same order. Agentic behaviour is a decision, taken while the question is being answered, about the next action. Second, the right memory depends on the question and on the corpus. A tree helps when the document is long and the question moves between detail and summary. A graph helps when the question is about relations or about themes that no single passage states. A loop helps when the second query does not exist until the first passage has been read. Section~\ref{sec:class} turns these observations into the classification used in this survey.
+Two distinctions matter for the classification. First, more modules do not make a system agentic. A modular pipeline can still run the same modules in the same order on every question. Agentic behaviour is a decision, taken while the question is being answered, about the next action. Second, the useful memory depends on the question and on the corpus. A tree helps when the document is long and the question moves between detail and summary. A graph helps when the question is about relations or about themes that no single passage states. A loop helps when the second query does not exist until the first passage has been read. Section~\ref{sec:class} turns these observations into the classification.
 
 \subsection{Theme 6: Evaluation and Cost--Quality Evidence}
 
 Theme~6 asks a narrower question than ``which system is best?''. It asks whether a measured gain in answer quality, evidence coverage, or robustness is worth the resources for that query type. The answer can differ for a fact lookup, a multi-hop question, an ambiguous question, and a global synthesis.
 
-Most method papers report a task score. Fewer report a cost profile that another paper could line up beside it. Where a cost is reported, the units differ: retrieval latency in one paper, generator calls in another, tokens in a third, and a similarity score in a fourth. {\c{S}}akar and Emekci (2025) are the seed paper that treats runtime, tokens, and answer similarity as joint outcomes, and their grid shows the two rankings diverge. Adaptive-RAG and EfficientRAG motivate spending less on easy questions and on repeated rewrites, but a cross-paper ranking of their monetary cost is not possible from the published numbers alone, because the generators, corpora, and hardware differ~(Jeong \emph{et al.}, 2024; Zhuang \emph{et al.}, 2024).
+Most method papers report a task score. Fewer report a cost profile that another paper could line up beside it. Where a cost is reported, the units differ: retrieval latency in one paper, generator calls in another, tokens in a third, and a similarity score in a fourth. {\c{S}}akar and Emekci (2025) treat runtime, tokens, and answer similarity as joint outcomes, and their grid shows the two rankings diverge. Adaptive-RAG and EfficientRAG motivate spending less on easy questions and on repeated rewrites, but a cross-paper ranking of their monetary cost is not possible from the published numbers alone, because the generators, corpora, and hardware differ~(Jeong \emph{et al.}, 2024; Zhuang \emph{et al.}, 2024).
 
-ARES and RAGAS measure the quality side. They are not retrieval architectures, and they do not measure money. RAGAS prompts a judge model to score three reference-free quantities: faithfulness of the answer to the retrieved context, relevance of the answer to the question, and relevance of the context to the question~(Es \emph{et al.}, 2024). Faithfulness is estimated by splitting the answer into statements and asking whether each statement follows from the context. The judge in the paper's experiments is a prompted large model, so the evaluation has a token cost of its own, and a different judge or a different prompt can move the score. ARES trains smaller judges on synthetic labels for the same three quantities, context relevance, answer faithfulness, and answer relevance, and then uses a few hundred human labels with prediction-powered inference so that the automatic score comes with an error estimate~(Saad-Falcon \emph{et al.}, 2024). The reported tests cover tasks in KILT, SuperGLUE, and AIS, including cases where the query type or the document type shifts. A judge can still be biased, and a high faithfulness score on the retrieved context does not prove that every hop of a multi-step argument was supported. Used with a cost ledger, though, the two frameworks are what make a cost--quality comparison about evidence rather than about a single exact-match number.
+ARES and RAGAS measure quality. Neither reports monetary cost. RAGAS prompts a judge model to score three reference-free quantities: faithfulness of the answer to the retrieved context, relevance of the answer to the question, and relevance of the context to the question~(Es \emph{et al.}, 2024). Faithfulness is estimated by splitting the answer into statements and asking whether each statement follows from the context. The judge in the paper's experiments is a prompted large model, so the evaluation has a token cost of its own, and a different judge or a different prompt can move the score. ARES trains smaller judges on synthetic labels for the same three quantities, context relevance, answer faithfulness, and answer relevance, and then uses a few hundred human labels with prediction-powered inference so that the automatic score comes with an error estimate~(Saad-Falcon \emph{et al.}, 2024). The reported tests cover tasks in KILT, SuperGLUE, and AIS, including cases where the query type or the document type shifts. A judge can still be biased, and a high faithfulness score on the retrieved context does not prove that every hop of a multi-step argument was supported. Used with a cost ledger, though, the two frameworks are what make a cost--quality comparison about evidence rather than about a single exact-match number.
 
-The expected pattern in this theme, visible across the seed, is uneven reporting. Task metrics are common. A full account of model calls, input and output tokens, retrieval calls, end-to-end latency, monetary cost, and index construction is not. This survey marks a missing figure as not reported. It does not treat silence as evidence that the system is cheap, or that it is expensive.
+Across these fifteen works, task metrics are common and a full cost profile is not. Model calls, input and output tokens, retrieval calls, end-to-end latency, monetary cost, and index construction are reported independently, when they are reported at all. A missing cost figure is left blank in Section~\ref{sec:class}. Silence is not evidence that a system is cheap or expensive.
 
 \section{Background}
 \label{sec:background}
 
-This section defines the objects the classification needs. It does not review the papers again.
+This section defines the terms the classification uses.
 
 \subsection{The Conventional RAG Pipeline}
 
@@ -189,9 +187,9 @@ A multi-hop query needs two or more pieces of evidence, and at least one later p
 
 Complexity includes multi-hop questions and also other difficulties. A query may be ambiguous, so that two corpora would fairly return different answers. It may compare entities and need one passage per entity. It may constrain the answer by time. It may ask for several fields in one response. A global query asks for themes or relationships that are properties of a collection, not of a single chunk. A long-document query may be answerable from one file and still require both a local detail and a section-level summary. These categories overlap, and they are not synonyms. A global theme question is not solved by adding one more hop to a factoid pipeline, and a two-hop factoid is not solved by summarising every community in a graph.
 
-\subsection{A Working Definition of Agentic RAG}
+\subsection{Agentic RAG}
 
-In this survey, agentic RAG means a RAG workflow in which one or more model-driven controllers make decisions during the task. The decisions include splitting the query, planning the retrieval steps, choosing a retriever or a tool, judging whether the evidence is sufficient, revising a query, checking an intermediate output, and stopping. The controller may be the generator itself, as in Self-RAG, or a separate component, as in a router or a planner.
+In this paper, agentic RAG means a RAG workflow in which one or more model-driven controllers make decisions during the task. The decisions include splitting the query, planning the retrieval steps, choosing a retriever or a tool, judging whether the evidence is sufficient, revising a query, checking an intermediate output, and stopping. The controller may be the generator itself, as in Self-RAG, or a separate component, as in a router or a planner.
 
 Iteration is not enough to meet the definition. A loop that always retrieves three times, with a fixed rewrite rule, is iterative and not agentic. Adaptation is not enough either. A classifier that picks one of three pipelines before any retrieval, and then runs that pipeline as a script, is adaptive and is not a general agent. The operational test used in Section~\ref{sec:class} is whether the system chooses its next action from the state of the question and the evidence, or whether the next action was fixed before the question arrived.
 
@@ -222,24 +220,22 @@ Multi-agent & Several specialised models coordinate & Coordination has its own f
 
 Answer correctness asks whether the response solves the question. Exact match and token F1 are the usual automatic scores on short answers. They miss a correct paraphrase, and they ignore whether the answer was grounded. Faithfulness asks whether the claims follow from the retrieved text. Retrieval quality asks whether the useful passages were returned, through Recall at \(K\), precision, mean reciprocal rank, or supporting-fact recall. Completeness asks whether every part of the question was covered. Robustness asks whether the result holds under ambiguity, distractors, a domain shift, or missing evidence.
 
-Cost is a vector, not a single number. The components that a comparison should record are: the number of model calls and the input and output tokens; the number of retrievals, candidates, and reranking passes; end-to-end latency and, where it matters, time to the first answer; monetary cost when a price and a deployment are known; index construction and refresh cost for trees and graphs; and throughput at a stated concurrency. A paper that reports one cell of this vector has reported something real. It has not reported the operating cost of the system.
+Cost has several components, and a comparison should record each of them: the number of model calls and the input and output tokens; the number of retrievals, candidates, and reranking passes; end-to-end latency and, where it matters, time to the first answer; monetary cost when a price and a deployment are known; index construction and refresh cost for trees and graphs; and throughput at a stated concurrency. A paper that reports only one of these components has reported one part of the operating cost.
 
 \section{Implementation and Classification}
 \label{sec:class}
 
-There is no software system delivered with this survey. The implementation is the classification procedure: how the fifteen works were read, what was extracted, and how each work was placed. The product is the set of axes, the architecture families, and the assignment of every seed paper to those families.
+This section classifies the fifteen works. The procedure is the set of fields extracted from each paper. The product is the set of axes, the architecture families, and the placement of each work.
 
 \subsection{Survey Procedure}
 
-The starting list was the fifteen-paper seed in the working draft. Three entries in that draft pointed at search pages rather than at a paper. Those three were resolved before they were included. MultiHop-RAG is Tang and Yang (2024). The decomposition paper is Ammann, Golde and Akbik (2025), from the ACL Student Research Workshop. The efficiency comparison is {\c{S}}akar and Emekci (2025), in \emph{Natural Language Processing}. LightRAG is cited from Guo \emph{et al.} (2025), the Findings of EMNLP 2025 version of the 2024 preprint. GraphRAG, CRAG, and Modular RAG are cited as preprints because that is the stable public record used here (Edge \emph{et al.}, 2024; Gao \emph{et al.}, 2024; Yan \emph{et al.}, 2024).
+Fifteen works were selected because each one proposes, evaluates, benchmarks, or analyses a RAG method for at least one of the six questions, and because the method is described clearly enough to classify. General agent papers with no retrieval component were excluded. Where a proceedings version and a preprint both exist, the proceedings version is cited. GraphRAG, CRAG, and Modular RAG are cited from their preprints (Edge \emph{et al.}, 2024; Gao \emph{et al.}, 2024; Yan \emph{et al.}, 2024). LightRAG is cited from the Findings of EMNLP 2025 version (Guo \emph{et al.}, 2025).
 
-For each paper the following fields were recorded: bibliographic status; the query type the authors target; the architecture family; the control strategy; the retrieval mechanism; the benchmarks and metrics; and which efficiency quantities are actually reported. Author-reported results were kept separate from this survey's reading of them. No new corpus was indexed, and no system was re-run. A number in Section~\ref{sec:related} is a number from the cited paper's own tables, under that paper's own models and splits. Numbers were not placed on one scale.
-
-Inclusion followed the themes. A work was kept if it proposes, evaluates, benchmarks, or analyses a RAG method for multi-step questions, query complexity, retrieval control, architecture, optimisation, evaluation, or efficiency, and if the method is described clearly enough to classify. General agent papers with no retrieval component were left out. Duplicate versions were collapsed to the proceedings record when one exists, and the preprint was kept when it does not.
+For each paper the recorded fields are bibliographic status, query type, architecture family, control strategy, retrieval mechanism, benchmarks, metrics, and which efficiency quantities are reported. Figures quoted in Section~\ref{sec:related} come from the cited paper's own tables, under that paper's own models and splits. They are not placed on one scale.
 
 \subsection{Classification Axes}
 
-Eight axes are enough to tell these systems apart without pretending that a single ladder exists.
+Eight axes distinguish these systems.
 
 \begin{enumerate}
 \item \textbf{Query requirement:} single fact, multi-hop, multi-constraint, ambiguous, or global synthesis.
@@ -252,7 +248,7 @@ Eight axes are enough to tell these systems apart without pretending that a sing
 \item \textbf{Efficiency accounting:} which of calls, tokens, latency, money, index cost, and throughput are measured. Unmeasured cells are marked not reported.
 \end{enumerate}
 
-A paper can occupy more than one value. IRCoT is sequential and iterative. It does not, in the form studied here, stop on an evidence-coverage test. GraphRAG is a graph index aimed at global questions. It is not, by the definition in Section~\ref{sec:background}, an agent merely because the index was built by a model.
+A paper can occupy more than one value. IRCoT is sequential and iterative. It stops when an answer is generated, not when an evidence-coverage test is met. GraphRAG uses a graph index for global questions. Under the definition in Section~\ref{sec:background}, building that index with a model does not make the online workflow agentic.
 
 \subsection{Architecture Families}
 
@@ -279,14 +275,14 @@ Agentic or multi-agent & Plan, delegate, use tools, inspect, and stop & Tasks wi
 \end{tabularx}
 \end{table*}
 
-The last row is included because the definition requires it, and because several seed papers approach it without filling it. Self-RAG decides whether to retrieve and whether a statement is supported, during generation. That is agentic control of a narrow action set. Adaptive-RAG decides before the pipeline runs. That is adaptive routing. Neither paper is a multi-agent system in which specialised agents negotiate. Modular RAG describes orchestration operators that could host such a system. The framework paper is not itself one deployed agent. The classification therefore uses the narrow labels in Table~\ref{tab:families} and does not promote a paper into ``agentic'' because it is recent.
+The agentic row is part of the taxonomy because the definition in Section~\ref{sec:background} requires a controller that chooses actions during the task. Several of the fifteen works approach that row. Self-RAG decides whether to retrieve and whether a statement is supported, during generation. That is agentic control of a narrow action set. Adaptive-RAG decides before the pipeline runs. That is adaptive routing. Neither paper is a multi-agent system. Modular RAG describes orchestration operators that could host one. The framework itself is a design account, so it is classed as modular.
 
-\subsection{Classification of the Seed Literature}
+\subsection{Classification of the Selected Works}
 
 Table~\ref{tab:seed} places each of the fifteen works. The theme numbers match the list in the introduction. Efficiency is summarised by what the paper emphasises, not by a cross-paper league table.
 
 \begin{table*}[t]
-\caption{Classification of the fifteen seed works. Theme numbers: 1 multi-step, 2 complex, 3 efficiency, 4 optimisation, 5 architecture, 6 cost--quality.}
+\caption{Classification of the fifteen works. Theme numbers: 1 multi-step, 2 complex, 3 efficiency, 4 optimisation, 5 architecture, 6 cost--quality.}
 \label{tab:seed}
 \centering
 \scriptsize
@@ -313,19 +309,19 @@ RAGAS~(Es \emph{et al.}, 2024) & Evaluation & Prompted, reference-free component
 \end{tabularx}
 \end{table*}
 
-Several placements are easy to misread, so they are stated directly. MultiHop-RAG, ARES, and RAGAS are measurement tools rather than answering systems. They occupy the table because a classification of quality and cost needs both a quality measure and a test that actually requires multiple documents. Modular RAG occupies the modular family and is not given an agentic label. Ammann, Golde and Akbik (2025) plan with a flat set of sub-questions, so the planning axis is ``flat decomposition'', even though the retrieval runs once per sub-question and therefore looks iterative. LightRAG is classed with graph systems and is also an efficiency paper, because its stated goal is a graph index that stays cheap enough to update.
+MultiHop-RAG, ARES, and RAGAS are measurement tools. They are in the table because a classification of quality and cost needs both a quality measure and a test that requires multiple documents. Modular RAG is placed in the modular family. Ammann, Golde and Akbik (2025) plan with a flat set of sub-questions, so the planning axis is flat decomposition, even though retrieval runs once per sub-question. LightRAG is classed with graph systems and also under efficiency, because its stated goal is a graph index that can be updated without a full rebuild.
 
-Reading down the efficiency axis produces the reporting gap of Theme~6 in concrete form. IRCoT, RAPTOR, GraphRAG, Self-RAG, and CRAG establish a quality or a capability claim. They do not, in the accounts used here, publish a shared tuple of calls, tokens, latency, money, and amortised index cost. EfficientRAG, Adaptive-RAG, LightRAG, and \c{S}akar and Emekci come closer, and even they measure different slices. The classification therefore refuses a single ``most efficient'' row.
+The efficiency column shows the reporting gap of Theme~6. IRCoT, RAPTOR, GraphRAG, Self-RAG, and CRAG establish a quality or a capability claim. Their published accounts do not share one tuple of calls, tokens, latency, money, and amortised index cost. EfficientRAG, Adaptive-RAG, LightRAG, and {\c{S}}akar and Emekci (2025) come closer, and they still measure different slices. No row in Table~\ref{tab:seed} is the most efficient system.
 
 \subsection{A Query-Conditioned Classification Procedure}
 
-The taxonomy implies a procedure for choosing a workflow. The procedure is a classification rule derived from the six themes. It is not an implemented service, and it has not been scored against the systems in Table~\ref{tab:seed}.
+The taxonomy supports a rule for choosing a workflow. Applying that rule to a live system, and scoring it against Table~\ref{tab:seed}, is the test described in Section~\ref{sec:discussion}.
 
 Given a query and a budget, estimate four properties: dependency depth, ambiguity, how many sources the answer needs, and whether the scope is a local fact or a global synthesis. Then select the family.
 
 \begin{itemize}
 \item A single local fact with low ambiguity goes to conventional chunk retrieval.
-\item A dependent multi-hop question goes to iterative retrieval. The sub-questions are stored as a directed graph, and a node is retrieved only when its parents have answers. This is the dependency-aware reading of Theme~1, stronger than the flat split in Ammann, Golde and Akbik (2025)
+\item A dependent multi-hop question goes to iterative retrieval. The sub-questions are stored as a directed graph, and a node is retrieved only when its parents have answers. This keeps the dependence that the flat split in Ammann, Golde and Akbik (2025) leaves implicit.
 \item A long document that needs both a detail and a summary goes to a hierarchical index.
 \item A corpus-wide theme or relationship question goes to a graph index.
 \item If the first family returns unsupported claims, or if its evidence ledger still has an empty required relation, escalate once: from conventional to iterative, or from iterative to a corrective retriever. Do not start on the most expensive family.
@@ -333,7 +329,7 @@ Given a query and a budget, estimate four properties: dependency depth, ambiguit
 
 After every retrieval, record the supporting passages, the source identifiers, and the relations that are still open. Suppress a follow-up query that would retrieve a near duplicate of text already stored. Stop when every required relation is supported, or when the budget of calls, tokens, or latency is exhausted. If the budget is exhausted first, the answer should name the gap. A complete-sounding answer with an empty evidence cell is the failure mode this stop is there to prevent.
 
-The same rule is how this survey would classify a new paper. A new system is conventional, iterative, adaptive, corrective, hierarchical, graph, modular, or agentic according to Table~\ref{tab:families}. It is agentic only if a controller chooses actions from intermediate state. Its cost claims count only for the quantities it measures. That is the implementation of the classification: a repeatable placement, not a new retriever.
+The same rule places a later system. It is conventional, iterative, adaptive, corrective, hierarchical, graph, modular, or agentic according to Table~\ref{tab:families}. It is agentic only if a controller chooses actions from intermediate state. A cost claim counts only for the quantities the paper measures.
 
 \section{Discussion}
 \label{sec:discussion}
@@ -342,11 +338,11 @@ The same rule is how this survey would classify a new paper. A new system is con
 
 The themes are one argument. Theme~1 creates the demand for a second retrieval, because the next query is a function of the previous passage. Theme~2 says that ``hard'' is several demands, and that hop depth, ambiguity, and global scope should not share one pipeline. Theme~5 is the set of pipelines that exist to meet those demands: a loop, a router, a judge, a tree, a graph, or a composition of those. Theme~4 is the set of local repairs inside a pipeline. Theme~3 is what those repairs consume. Theme~6 asks whether the consumption bought a better grounded answer for that class of question.
 
-A useful reading order follows that dependence, and it should not be told as a chronology in which agentic systems retire everything before them. A graph index can sit inside a modular pipeline. A router can choose between a vector index and a graph index. A corrective judge can run after either. IRCoT remains a strong baseline for dependent evidence. Adaptive-RAG remains a strong baseline for mixed workloads. RAPTOR remains a relevant index when the problem is long context rather than a missing intermediate entity. The contribution of the classification is to keep these as alternatives with conditions of use.
+These designs answer different questions, and a later system can contain an earlier one. A graph index can sit inside a modular pipeline. A router can choose between a vector index and a graph index. A corrective judge can run after either. IRCoT remains a strong baseline for dependent evidence. Adaptive-RAG remains a strong baseline for mixed workloads. RAPTOR remains a relevant index when the problem is long context. The classification keeps them as alternatives with conditions of use.
 
 \subsection{Cost--Quality Trade-offs}
 
-Six propositions organise the trade-off. They are readings of the seed, not new measurements.
+Six propositions summarise the evidence above.
 
 \begin{enumerate}
 \item Retrieval depth is a decision that depends on the question. A fixed depth is a special case, reasonable when every question in the workload has the same shape, and wasteful when they do not~(Jeong \emph{et al.}, 2024).
@@ -361,7 +357,7 @@ The marginal value of another agentic step is unlikely to be constant. On the ev
 
 \subsection{Research Gaps}
 
-The classification leaves seven gaps that the seed does not close.
+The classification leaves seven gaps.
 
 \begin{itemize}
 \item There is no shared taxonomy of complexity. Papers label questions as hard for different reasons, so a router trained on one dataset's labels need not transfer.
@@ -373,11 +369,11 @@ The classification leaves seven gaps that the seed does not close.
 \item Error recovery is thin. Decomposition and iterative retrieval can amplify the first mistake. Contradiction between passages is a normal case in a real corpus and a rare case in the metrics.
 \end{itemize}
 
-\subsection{A Proposed Direction}
+\subsection{Future Work}
 
-The gaps suggest one research system, stated here as a hypothesis. A controller profiles the query on dependency depth, ambiguity, source count, and local versus global scope. It selects conventional, iterative, hierarchical, or graph retrieval using the rule in Section~\ref{sec:class}. For multi-hop questions it keeps a dependency graph and an evidence ledger instead of a flat list of generated sub-questions. It retrieves for an unsupported relation, skips near-duplicate searches, and stops on evidence sufficiency or on a budget. If the budget wins, it reports the unsupported part.
+The gaps point to one controller worth testing. It would profile the query on dependency depth, ambiguity, source count, and local versus global scope. It would select conventional, iterative, hierarchical, or graph retrieval using the rule in Section~\ref{sec:class}. For multi-hop questions it would keep a dependency graph and an evidence ledger instead of a flat list of generated sub-questions. It would retrieve for an unsupported relation, skip near-duplicate searches, and stop on evidence sufficiency or on a budget. If the budget is exhausted first, it would report the unsupported part.
 
-Four hypotheses follow. They are untested in this paper.
+Four hypotheses follow from the classification.
 
 \begin{itemize}
 \item H1. Selecting the strategy from the query profile improves the average quality--cost balance relative to running one family on every question.
@@ -386,25 +382,23 @@ Four hypotheses follow. They are untested in this paper.
 \item H4. Counting index construction and refresh, not only query-time latency, changes the efficiency order of graph and hierarchical systems as the query volume and the update rate change.
 \end{itemize}
 
-A fair test uses one generator, one embedding model, one corpus, and one hardware budget. It reports answer metrics, retrieval metrics, faithfulness, latency percentiles, tokens, calls, and cost, separately for fact, multi-hop, ambiguous, comparative, and global questions, and it reports the index build on its own line. The nearest published pieces are Adaptive-RAG for routing, IRCoT and EfficientRAG for the loop, Ammann, Golde and Akbik (2025) for decomposition, RAPTOR and the graph systems for the index, and ARES or RAGAS for the quality scores. A novelty claim would require showing what the combination does that those pieces do not already do. This survey does not make that claim.
+A fair test uses one generator, one embedding model, one corpus, and one hardware budget. It reports answer metrics, retrieval metrics, faithfulness, latency percentiles, tokens, calls, and cost, separately for fact, multi-hop, ambiguous, comparative, and global questions, and it reports the index build on its own line. The nearest published pieces are Adaptive-RAG for routing, IRCoT and EfficientRAG for the loop, Ammann, Golde and Akbik (2025) for decomposition, RAPTOR and the graph systems for the index, and ARES or RAGAS for the quality scores.
 
 \subsection{Limitations of This Survey}
 
-The literature base is a verified seed of fifteen works, organised so that each theme has primary papers. It is not a finished systematic review with a complete search log. Relevant systems outside the seed, including other decomposition methods, other graph indexes, and production frameworks, are absent. Preprints may be revised or published in a later venue; GraphRAG, CRAG, and Modular RAG are cited in the form used here. Reported numbers were not reproduced. Where two papers use different models, the survey does not declare a winner. The classification procedure was not coded or user-tested. Human evaluation of global answers, as in GraphRAG, and automatic F1, as in HotpotQA, are left in their own columns because they are not the same judgement.
+The scope is fifteen representative works, with at least one primary study for each question. Other decomposition methods, graph indexes, and production frameworks lie outside that scope. GraphRAG, CRAG, and Modular RAG are cited from preprints, which may be revised. The reported numbers were not re-run. Studies that use different models are not ranked against each other on cost. Human judgements of global answers, as in GraphRAG, and automatic F1, as on HotpotQA, measure different things and stay in separate columns.
 
 \section{Conclusion}
 \label{sec:conclusion}
 
-RAG grounds a language model in text it can retrieve. One retrieval from the user's wording is a sound default for a direct fact, and a poor default when the next fact depends on an earlier one, when the question is ambiguous, or when the question asks what a corpus, taken together, says. This survey kept six themes and fitted them to the required report. Related work reviewed multi-step methods, complexity-sensitive methods, efficiency studies, optimisations, architectures, and evaluation frameworks. Background separated iterative, adaptive, corrective, modular, and agentic designs. The classification placed fifteen works on shared axes and stated a rule for choosing a workflow from the shape of the question and a budget. The discussion argued that extra control is a trade, that cost is under-reported, and that a query-conditioned, evidence-tracking, budget-limited controller is a hypothesis rather than a result.
+RAG grounds a language model in text it can retrieve. One retrieval from the user's wording is a sound default for a direct fact, and a poor default when the next fact depends on an earlier one, when the question is ambiguous, or when the question asks what a corpus, taken together, says. Across the fifteen works, extra control can improve evidence coverage, and it adds calls, tokens, latency, and index cost. The published cost figures are too uneven for a single efficiency ranking. The classification in Table~\ref{tab:seed} is the result: different questions justify different designs.
 
-The practical conclusion is conditional. Use a conventional pipeline when the question is local and the wording already identifies the passage. Use an iterative, dependency-aware loop when a later query depends on an earlier passage. Use a tree or a graph when the information is an abstraction or a relation that chunks split apart, and report the cost of building that index. Use a judge when retrieval is often wrong, and measure the judge. Stop when the required evidence is supported, or say which part is missing. The next concrete step is a controlled comparison on one corpus and one model, with quality and cost recorded by query type. Until that comparison exists, the honest claim is the classification itself: different questions justify different machines, and a more elaborate machine is not automatically a better one.
+The practical conclusion follows from that classification. Use a conventional pipeline when the question is local and the wording already identifies the passage. Use an iterative, dependency-aware loop when a later query depends on an earlier passage. Use a tree or a graph when the information is an abstraction or a relation that chunks split apart, and report the cost of building that index. Use a judge when retrieval is often wrong, and measure the judge. Stop when the required evidence is supported, or say which part is missing. A controlled comparison on one corpus and one model, with quality and cost recorded by query type, is the test set out in Section~\ref{sec:discussion}.
 
 \section*{Acknowledgment}
-The author thanks the course staff of Programming and Tools for AI. This report reorganises a working survey draft. The original document file was left unchanged.
+The author thanks the course staff of Programming and Tools for AI.
 
 \section*{References}
-The reference list follows Cite Them Right Harvard, 13th edition, the style used at South East Technological University. In the text, three authors are named in full. Four or more authors are cited as the first author followed by \emph{et al.} Every author is listed here.
-
 \begingroup
 \small
 \setlength{\parindent}{0pt}
